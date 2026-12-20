@@ -1,1 +1,184 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="لعبة التخمين">
+  <title>لعبة التخمين</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 16px;
+    }
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: #1e293b;
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.35);
+    }
+    h1 { margin: 0 0 8px; font-size: 1.5rem; text-align: center; }
+    p.sub { margin: 0 0 20px; color: #94a3b8; text-align: center; font-size: 0.95rem; }
+    label { display: block; margin: 10px 0 6px; font-size: 0.9rem; color: #cbd5e1; }
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #fff;
+      font-size: 1rem;
+      outline: none;
+    }
+    input:focus { border-color: #38bdf8; }
+    button {
+      width: 100%;
+      margin-top: 14px;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      background: #0284c7;
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:hover { background: #0369a1; }
+    button.secondary { background: #334155; }
+    .box {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 12px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      line-height: 1.6;
+      min-height: 54px;
+    }
+    .hidden { display: none; }
+    .row { display: flex; gap: 10px; }
+    .row button { margin-top: 0; }
+    .badge {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #1d4ed8;
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>لعبة التخمين</h1>
+    <p class="sub">عربي / English — خمّن الرقم من 1 إلى 100</p>
 
+    <!-- شاشة الترحيب -->
+    <div id="introSection">
+      <label for="nameInput">اسمك / Your name</label>
+      <input type="text" id="nameInput" placeholder="مثلاً: مرتضى">
+
+      <label for="ageInput">عمرك / Your age</label>
+      <input type="number" id="ageInput" placeholder="مثلاً: 12">
+
+      <label for="moodInput">شلونك؟ / How are you?</label>
+      <input type="text" id="moodInput" placeholder="زين، تمام، مو زين، im fine، not fine">
+
+      <button onclick="startGame()">ابدأ اللعبة</button>
+    </div>
+
+    <!-- شاشة اللعب -->
+    <div id="gameSection" class="hidden">
+      <div id="greeting" class="box"></div>
+      <div class="badge" id="triesBadge">المحاولات المتبقية: 7</div>
+
+      <label for="guessInput">اكتب تخمينك (1 - 100)</label>
+      <input type="number" id="guessInput" min="1" max="100" placeholder="اكتب رقم...">
+
+      <div class="row">
+        <button onclick="checkGuess()">تحقق</button>
+        <button class="secondary" onclick="resetGame()">إعادة</button>
+      </div>
+
+      <div id="feedback" class="box">جاهز؟ اكتب أول رقم!</div>
+    </div>
+  </div>
+
+  <script>
+    let secretNumber = 0;
+    let triesLeft = 7;
+    let gameOver = false;
+
+    function normalizeText(text) {
+      return (text || "").trim().toLowerCase();
+    }
+
+    function startGame() {
+      const name = (document.getElementById("nameInput").value || "").trim() || "صديقنا";
+      const age = (document.getElementById("ageInput").value || "").trim();
+      const mood = normalizeText(document.getElementById("moodInput").value);
+
+      let moodReply = "ما فهمت حالتك، بس يلا نلعب!";
+      if (["im fine", "i'm fine", "fine", "good", "زين", "تمام", "الحمدلله", "الحمد لله"].includes(mood)) {
+        moodReply = "الحمدلله، خوش شي!";
+      } else if (["not fine", "bad", "مو زين", "موزين", "تعبان"].includes(mood)) {
+        moodReply = "ليش؟ إن شاء الله تتحسن، خل نغير جو باللعبة.";
+      }
+
+      secretNumber = Math.floor(Math.random() * 100) + 1;
+      triesLeft = 7;
+      gameOver = false;
+
+      const ageText = age ? ` (${age} سنة)` : "";
+      document.getElementById("greeting").innerText = `هلا بيك يا ${name}${ageText} — ${moodReply}`;
+      document.getElementById("triesBadge").innerText = `المحاولات المتبقية: ${triesLeft}`;
+      document.getElementById("feedback").innerText = "اختر رقم بين 1 و 100.";
+      document.getElementById("guessInput").value = "";
+
+      document.getElementById("introSection").classList.add("hidden");
+      document.getElementById("gameSection").classList.remove("hidden");
+    }
+
+    function checkGuess() {
+      if (gameOver) return;
+
+      const guess = Number(document.getElementById("guessInput").value);
+      const feedback = document.getElementById("feedback");
+
+      if (!guess || guess < 1 || guess > 100) {
+        feedback.innerText = "اكتب رقم صحيح بين 1 و 100.";
+        return;
+      }
+
+      triesLeft--;
+      document.getElementById("triesBadge").innerText = `المحاولات المتبقية: ${triesLeft}`;
+
+      if (guess === secretNumber) {
+        feedback.innerText = `كفو! جبت الرقم الصح (${secretNumber})!`;
+        gameOver = true;
+      } else if (triesLeft === 0) {
+        feedback.innerText = `خلصت المحاولات! الرقم كان ${secretNumber}.`;
+        gameOver = true;
+      } else if (guess < secretNumber) {
+        feedback.innerText = "الرقم أكبر من تخمينك، جرّب مرة ثانية.";
+      } else {
+        feedback.innerText = "الرقم أصغر من تخمينك، جرّب مرة ثانية.";
+      }
+    }
+
+    function resetGame() {
+      document.getElementById("gameSection").classList.add("hidden");
+      document.getElementById("introSection").classList.remove("hidden");
+    }
+  </script>
+</body>
+</html>
