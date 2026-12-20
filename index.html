@@ -279,3 +279,454 @@
 </body>
 </html>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%230f172a'/%3E%3Crect x='18' y='34' width='64' height='34' rx='17' fill='%230284c7'/%3E%3Ccircle cx='35' cy='51' r='6' fill='%23f8fafc'/%3E%3Ccircle cx='65' cy='46' r='4' fill='%2338bdf8'/%3E%3Ccircle cx='59' cy='56' r='4' fill='%2338bdf8'/%3E%3C/svg%3E">
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="ألعاب مرتضى">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%230f172a'/%3E%3Crect x='18' y='34' width='64' height='34' rx='17' fill='%230284c7'/%3E%3Ccircle cx='35' cy='51' r='6' fill='%23f8fafc'/%3E%3Ccircle cx='65' cy='46' r='4' fill='%2338bdf8'/%3E%3Ccircle cx='59' cy='56' r='4' fill='%2338bdf8'/%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" sizes="180x180" href="icon.png">
+  <link rel="icon" type="image/png" href="icon.png">
+  <title>مركز الألعاب</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 16px;
+    }
+    .card {
+      width: 100%;
+      max-width: 460px;
+      background: #1e293b;
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.4);
+    }
+    h1 { margin: 0 0 6px; font-size: 1.5rem; text-align: center; }
+    .sub { margin: 0 0 14px; color: #94a3b8; text-align: center; font-size: 0.9rem; }
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #fff;
+      font-size: 1rem;
+      outline: none;
+      margin-bottom: 10px;
+    }
+    input:focus { border-color: #38bdf8; }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin: 12px 0 16px;
+    }
+    .tab {
+      padding: 9px 4px;
+      border-radius: 12px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #cbd5e1;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #fff;
+    }
+    button.action {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      background: #0284c7;
+      color: #fff;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    button.secondary { background: #334155; }
+    .row { display: flex; gap: 8px; }
+    .row button { flex: 1; }
+    .box {
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 14px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      line-height: 1.65;
+      text-align: center;
+    }
+    .vs-line {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #38bdf8;
+      margin-bottom: 6px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #1d4ed8;
+      font-size: 0.82rem;
+      margin-bottom: 8px;
+    }
+    .reaction-pad {
+      height: 150px;
+      border-radius: 16px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 1.2rem;
+      font-weight: 800;
+      cursor: pointer;
+      user-select: none;
+      margin-top: 10px;
+    }
+    .wait { background: #991b1b; }
+    .go { background: #15803d; }
+    .idle { background: #334155; }
+    .xo-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .xo-cell {
+      height: 78px;
+      border-radius: 14px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 1.8rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .xo-cell:disabled { cursor: default; opacity: 0.95; }
+    .click-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>مركز الألعاب</h1>
+    <p class="sub" id="welcomeText">هلا بيك! اختار لعبة وابدأ</p>
+
+    <input type="text" id="nameInput" placeholder="اكتب اسمك (اختياري)" oninput="updateWelcome()">
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchGame('guess', this)">تخمين</button>
+      <button class="tab" onclick="switchGame('rps', this)">حجرة</button>
+      <button class="tab" onclick="switchGame('reaction', this)">سرعة</button>
+      <button class="tab" onclick="switchGame('xo', this)">XO</button>
+      <button class="tab" onclick="switchGame('cps', this)">نقرات</button>
+    </div>
+
+    <!-- لعبة 1: تخمين الرقم -->
+    <div id="game-guess">
+      <div class="badge" id="guessTries">المحاولات المتبقية: 7</div>
+      <input type="number" id="guessInput" min="1" max="100" placeholder="خمّن رقم من 1 إلى 100">
+      <div class="row">
+        <button class="action" onclick="checkGuess()">تحقق</button>
+        <button class="action secondary" onclick="resetGuess()">إعادة</button>
+      </div>
+      <div class="box" id="guessFeedback">جاهز؟ اكتب أول رقم.</div>
+    </div>
+
+    <!-- لعبة 2: حجرة ورقة مقص -->
+    <div id="game-rps" class="hidden">
+      <div class="badge" id="rpsScore">أنت: 0 | الجهاز: 0</div>
+      <div class="row">
+        <button class="action" onclick="playRPS('حجرة')">🪨 حجرة</button>
+        <button class="action" onclick="playRPS('ورقة')">📄 ورقة</button>
+        <button class="action" onclick="playRPS('مقص')">✂️ مقص</button>
+      </div>
+      <div class="box" id="rpsFeedback">
+        <div class="vs-line" id="rpsMoves">أنت: --  VS  الجهاز: --</div>
+        <div id="rpsResult">اختار حركتك ضد الجهاز.</div>
+      </div>
+    </div>
+
+    <!-- لعبة 3: سرعة ردة الفعل -->
+    <div id="game-reaction" class="hidden">
+      <div class="badge" id="bestReaction">أفضل وقت: --</div>
+      <div id="reactionPad" class="reaction-pad idle" onclick="handleReaction()">دوس هنا للبدء</div>
+      <div class="box" id="reactionFeedback">انتظر اللون الأخضر وبعدين دوس بأسرع ما يمكن.</div>
+    </div>
+
+    <!-- لعبة 4: XO -->
+    <div id="game-xo" class="hidden">
+      <div class="badge" id="xoScore">أنت (X): 0 | الجهاز (O): 0</div>
+      <div class="xo-grid" id="xoGrid"></div>
+      <button class="action secondary" onclick="resetXO()">جولة جديدة</button>
+      <div class="box" id="xoFeedback">دورك! حط X بأي مربع.</div>
+    </div>
+
+    <!-- لعبة 5: عدّاد النقرات (10 ثواني) -->
+    <div id="game-cps" class="hidden">
+      <div class="badge" id="bestCps">أعلى نتيجة: 0 نقرة</div>
+      <div class="click-stats">
+        <div class="box" style="margin-top:0">النقرات: <strong id="cpsCount">0</strong></div>
+        <div class="box" style="margin-top:0">الوقت: <strong id="cpsTime">10.0</strong>s</div>
+      </div>
+      <button class="action" id="cpsBtn" onclick="handleClickGame()">ابدأ ودوس بأسرع ما تگدر!</button>
+      <div class="box" id="cpsFeedback">من أول نقرة يبدأ العداد 10 ثواني.</div>
+    </div>
+  </div>
+
+  <script>
+    function getPlayerName() {
+      const val = (document.getElementById("nameInput").value || "").trim();
+      return val || "بطل";
+    }
+
+    function updateWelcome() {
+      document.getElementById("welcomeText").innerText = `هلا بيك يا ${getPlayerName()}! اختار لعبة`;
+    }
+
+    function switchGame(name, btn) {
+      ["guess", "rps", "reaction", "xo", "cps"].forEach(g => {
+        document.getElementById("game-" + g).classList.add("hidden");
+      });
+      document.getElementById("game-" + name).classList.remove("hidden");
+
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      btn.classList.add("active");
+    }
+
+    // 1. تخمين الرقم
+    let secret = Math.floor(Math.random() * 100) + 1;
+    let tries = 7;
+    let guessDone = false;
+
+    function resetGuess() {
+      secret = Math.floor(Math.random() * 100) + 1;
+      tries = 7;
+      guessDone = false;
+      document.getElementById("guessInput").value = "";
+      document.getElementById("guessTries").innerText = `المحاولات المتبقية: ${tries}`;
+      document.getElementById("guessFeedback").innerText = "بدينا جولة جديدة! خمّن من 1 إلى 100.";
+    }
+
+    function checkGuess() {
+      if (guessDone) return;
+      const val = Number(document.getElementById("guessInput").value);
+      const fb = document.getElementById("guessFeedback");
+      if (!val || val < 1 || val > 100) {
+        fb.innerText = "اكتب رقم بين 1 و 100.";
+        return;
+      }
+      tries--;
+      document.getElementById("guessTries").innerText = `المحاولات المتبقية: ${tries}`;
+      if (val === secret) {
+        fb.innerText = `كفو يا ${getPlayerName()}! الرقم الصح هو ${secret}.`;
+        guessDone = true;
+      } else if (tries === 0) {
+        fb.innerText = `خلصت المحاولات! الرقم كان ${secret}.`;
+        guessDone = true;
+      } else if (val < secret) {
+        fb.innerText = "الرقم أكبر من تخمينك.";
+      } else {
+        fb.innerText = "الرقم أصغر من تخمينك.";
+      }
+    }
+
+    // 2. حجرة ورقة مقص
+    let myScore = 0, botScore = 0;
+    const rpsIcons = { "حجرة": "🪨", "ورقة": "📄", "مقص": "✂️" };
+
+    function playRPS(choice) {
+      const options = ["حجرة", "ورقة", "مقص"];
+      const bot = options[Math.floor(Math.random() * 3)];
+      let resultText = "";
+
+      if (choice === bot) {
+        resultText = `تعادل! اثنينكم اختاريتوا ${rpsIcons[choice]} ${choice}.`;
+      } else if (
+        (choice === "حجرة" && bot === "مقص") ||
+        (choice === "ورقة" && bot === "حجرة") ||
+        (choice === "مقص" && bot === "ورقة")
+      ) {
+        myScore++;
+        resultText = `كفو يا ${getPlayerName()}! فزت هاي الجولة.`;
+      } else {
+        botScore++;
+        resultText = `الجهاز فاز هاي الجولة!`;
+      }
+
+      document.getElementById("rpsMoves").innerText =
+        `أنت: ${rpsIcons[choice]} ${choice}  VS  الجهاز: ${rpsIcons[bot]} ${bot}`;
+      document.getElementById("rpsResult").innerText = resultText;
+      document.getElementById("rpsScore").innerText = `أنت: ${myScore} | الجهاز: ${botScore}`;
+    }
+
+    // 3. ردة الفعل
+    let reactionState = "idle";
+    let startTime = 0;
+    let timerId = null;
+    let bestMs = null;
+
+    function handleReaction() {
+      const pad = document.getElementById("reactionPad");
+      const fb = document.getElementById("reactionFeedback");
+
+      if (reactionState === "idle" || reactionState === "done") {
+        reactionState = "wait";
+        pad.className = "reaction-pad wait";
+        pad.innerText = "انتظر الأخضر...";
+        fb.innerText = "لا تدوس قبل ما يتغير اللون!";
+        const delay = 1200 + Math.random() * 2500;
+        timerId = setTimeout(() => {
+          reactionState = "go";
+          pad.className = "reaction-pad go";
+          pad.innerText = "دوس هسه!";
+          startTime = performance.now();
+        }, delay);
+      } else if (reactionState === "wait") {
+        clearTimeout(timerId);
+        reactionState = "done";
+        pad.className = "reaction-pad idle";
+        pad.innerText = "مستعجل! دوس لإعادة";
+        fb.innerText = "دست قبل الأخضر، جرّب مرة ثانية.";
+      } else if (reactionState === "go") {
+        const ms = Math.round(performance.now() - startTime);
+        reactionState = "done";
+        pad.className = "reaction-pad idle";
+        pad.innerText = `${ms} ms — دوس لإعادة`;
+        if (bestMs === null || ms < bestMs) {
+          bestMs = ms;
+          document.getElementById("bestReaction").innerText = `أفضل وقت: ${bestMs} ms`;
+        }
+        fb.innerText = `سرعتك ${ms} ملي ثانية يا ${getPlayerName()}!`;
+      }
+    }
+
+    // 4. XO
+    let xoBoard = Array(9).fill("");
+    let xoOver = false;
+    let xoWins = 0, xoLosses = 0;
+    const winLines = [
+      [0,1,2],[3,4,5],[6,7,8],
+      [0,3,6],[1,4,7],[2,5,8],
+      [0,4,8],[2,4,6]
+    ];
+
+    function checkWinner(board) {
+      for (const [a,b,c] of winLines) {
+        if (board[a] && board[a] === board[b] && board[a] === board[c]) return board[a];
+      }
+      return board.includes("") ? null : "draw";
+    }
+
+    function renderXO() {
+      const grid = document.getElementById("xoGrid");
+      grid.innerHTML = "";
+      xoBoard.forEach((cell, i) => {
+        const btn = document.createElement("button");
+        btn.className = "xo-cell";
+        btn.innerText = cell;
+        btn.disabled = Boolean(cell) || xoOver;
+        btn.onclick = () => playXO(i);
+        grid.appendChild(btn);
+      });
+    }
+
+    function playXO(index) {
+      if (xoBoard[index] || xoOver) return;
+      xoBoard[index] = "X";
+      let res = checkWinner(xoBoard);
+      if (!res) {
+        const empty = xoBoard.map((v, i) => v === "" ? i : -1).filter(i => i !== -1);
+        const botMove = empty[Math.floor(Math.random() * empty.length)];
+        xoBoard[botMove] = "O";
+        res = checkWinner(xoBoard);
+      }
+      renderXO();
+      const fb = document.getElementById("xoFeedback");
+      if (res === "X") {
+        xoWins++;
+        xoOver = true;
+        fb.innerText = `فزت يا ${getPlayerName()}!`;
+      } else if (res === "O") {
+        xoLosses++;
+        xoOver = true;
+        fb.innerText = "الجهاز فاز هاي الجولة.";
+      } else if (res === "draw") {
+        xoOver = true;
+        fb.innerText = "تعادل!";
+      } else {
+        fb.innerText = "دورك! حط X بأي مربع.";
+      }
+      document.getElementById("xoScore").innerText = `أنت (X): ${xoWins} | الجهاز (O): ${xoLosses}`;
+    }
+
+    function resetXO() {
+      xoBoard = Array(9).fill("");
+      xoOver = false;
+      document.getElementById("xoFeedback").innerText = "جولة جديدة! حط X بأي مربع.";
+      renderXO();
+    }
+    renderXO();
+
+    // 5. عدّاد النقرات
+    let cpsRunning = false;
+    let cpsCount = 0;
+    let cpsInterval = null;
+    let bestCps = 0;
+
+    function handleClickGame() {
+      const btn = document.getElementById("cpsBtn");
+      const fb = document.getElementById("cpsFeedback");
+
+      if (!cpsRunning) {
+        cpsRunning = true;
+        cpsCount = 1;
+        let left = 10.0;
+        document.getElementById("cpsCount").innerText = cpsCount;
+        document.getElementById("cpsTime").innerText = left.toFixed(1);
+        btn.innerText = "دوس! دوس! دوس!";
+        fb.innerText = "الوقت شغال...";
+
+        const start = performance.now();
+        cpsInterval = setInterval(() => {
+          const elapsed = (performance.now() - start) / 1000;
+          left = Math.max(0, 10 - elapsed);
+          document.getElementById("cpsTime").innerText = left.toFixed(1);
+          if (left <= 0) {
+            clearInterval(cpsInterval);
+            cpsRunning = false;
+            btn.innerText = "إعادة المحاولة";
+            if (cpsCount > bestCps) {
+              bestCps = cpsCount;
+              document.getElementById("bestCps").innerText = `أعلى نتيجة: ${bestCps} نقرة`;
+            }
+            const rate = (cpsCount / 10).toFixed(1);
+            fb.innerText = `خلص الوقت! سويت ${cpsCount} نقرة (${rate} نقرة/ثانية) يا ${getPlayerName()}.`;
+          }
+        }, 100);
+      } else {
+        cpsCount++;
+        document.getElementById("cpsCount").innerText = cpsCount;
+      }
+    }
+  </script>
+</body>
+</html>
