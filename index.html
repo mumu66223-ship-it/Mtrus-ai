@@ -131,79 +131,86 @@
     }
     .click-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
 
-    /* ستايل Chess.com */
+    /* ستايل شطرنج ثابت ومرتب */
     .chess-board {
       display: grid;
-      grid-template-columns: repeat(8, 1fr);
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      grid-template-rows: repeat(8, minmax(0, 1fr));
       width: 100%;
       aspect-ratio: 1 / 1;
-      border-radius: 8px;
+      border-radius: 10px;
       overflow: hidden;
-      border: 3px solid #262421;
+      border: 3px solid #1e293b;
       direction: ltr;
       margin-top: 6px;
       box-shadow: 0 8px 24px rgba(0,0,0,0.45);
     }
     .sq {
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
       display: flex;
       justify-content: center;
       align-items: center;
-      font-size: clamp(1.7rem, 7vw, 2.7rem);
-      cursor: pointer;
-      user-select: none;
       position: relative;
       border: none;
       padding: 0;
-      line-height: 1;
+      cursor: pointer;
     }
-    .sq.light { background: #eeeed2; color: #111827; }
-    .sq.dark  { background: #769656; color: #111827; }
-    .sq.light.last { background: #f6f669; }
-    .sq.dark.last  { background: #baca44; }
-    .sq.light.sel  { background: #f6f669; }
-    .sq.dark.sel   { background: #baca44; }
-    .sq.in-check   { background: radial-gradient(circle, #ef4444 0%, #b91c1c 80%) !important; }
+    .sq.light { background: #eeeed2; }
+    .sq.dark  { background: #769656; }
+    .sq.light.last, .sq.light.sel { background: #f6f669; }
+    .sq.dark.last,  .sq.dark.sel  { background: #baca44; }
+    .sq.in-check { background: #dc2626 !important; }
+
     .sq .piece {
-      position: relative;
+      font-size: clamp(1.35rem, 5.2vw, 2.2rem);
+      line-height: 1;
       z-index: 2;
-      filter: drop-shadow(0 1px 1px rgba(0,0,0,0.28));
+      pointer-events: none;
+    }
+    .sq .piece.w {
+      color: #ffffff;
+      -webkit-text-stroke: 1.2px #0f172a;
+      text-shadow: 0 1px 2px rgba(15, 23, 42, 0.7);
+    }
+    .sq .piece.b {
+      color: #0f172a;
+      -webkit-text-stroke: 0.8px #f8fafc;
+      text-shadow: 0 1px 1px rgba(255, 255, 255, 0.25);
     }
     .sq.target::after {
       content: "";
       position: absolute;
-      width: 30%;
-      height: 30%;
+      width: 28%;
+      height: 28%;
       border-radius: 50%;
-      background: rgba(0, 0, 0, 0.22);
-      z-index: 1;
+      background: rgba(15, 23, 42, 0.28);
+      z-index: 3;
     }
     .sq.capture::after {
       content: "";
       position: absolute;
-      width: 84%;
-      height: 84%;
+      inset: 10%;
       border-radius: 50%;
-      border: 4px solid rgba(0, 0, 0, 0.22);
+      border: 3px solid rgba(185, 28, 28, 0.75);
+      z-index: 3;
+    }
+    .coord-rank, .coord-file {
+      position: absolute;
+      font-size: 0.55rem;
+      font-weight: 800;
+      line-height: 1;
       z-index: 1;
-    }
-    .coord-rank {
-      position: absolute;
-      top: 2px;
-      left: 3px;
-      font-size: 0.58rem;
-      font-weight: 700;
       pointer-events: none;
     }
-    .coord-file {
-      position: absolute;
-      bottom: 2px;
-      right: 3px;
-      font-size: 0.58rem;
-      font-weight: 700;
-      pointer-events: none;
-    }
+    .coord-rank { top: 2px; left: 3px; }
+    .coord-file { bottom: 2px; right: 3px; }
     .sq.light .coord-rank, .sq.light .coord-file { color: #769656; }
-    .sq.dark .coord-rank, .sq.dark .coord-file { color: #eeeed2; }
+    .sq.dark  .coord-rank, .sq.dark  .coord-file { color: #eeeed2; }
+
     .captured-bar {
       display: flex;
       justify-content: space-between;
@@ -295,7 +302,7 @@
       <div class="box" id="cpsFeedback">من أول نقرة يبدأ العداد 10 ثواني.</div>
     </div>
 
-    <!-- 6. شطرنج (ستايل Chess.com) -->
+    <!-- 6. شطرنج -->
     <div id="game-chess" class="hidden">
       <div class="mode-switch">
         <button type="button" class="mode-btn active" id="chess-mode-ai">ضد الذكاء الاصطناعي</button>
@@ -582,7 +589,7 @@
         }
       });
 
-      // 6. شطرنج (ستايل Chess.com)
+      // 6. شطرنج
       const GLYPHS = {
         wK: "♔", wQ: "♕", wR: "♖", wB: "♗", wN: "♘", wP: "♙",
         bK: "♚", bQ: "♛", bR: "♜", bB: "♝", bN: "♞", bP: "♟"
@@ -808,7 +815,7 @@
           const p = chessBoard[r][c];
           if (p) {
             const sp = document.createElement("span");
-            sp.className = "piece";
+            sp.className = "piece " + p[0];
             sp.textContent = GLYPHS[p];
             btn.appendChild(sp);
           }
