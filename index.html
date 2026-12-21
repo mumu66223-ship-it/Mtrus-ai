@@ -6,7 +6,6 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="ألعاب مرتضى">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%230f172a'/%3E%3Crect x='18' y='34' width='64' height='34' rx='17' fill='%230284c7'/%3E%3Ccircle cx='35' cy='51' r='6' fill='%23f8fafc'/%3E%3Ccircle cx='65' cy='46' r='4' fill='%2338bdf8'/%3E%3Ccircle cx='59' cy='56' r='4' fill='%2338bdf8'/%3E%3C/svg%3E">
   <link rel="apple-touch-icon" sizes="180x180" href="icon.png">
   <link rel="icon" type="image/png" href="icon.png">
   <title>مركز الألعاب</title>
@@ -130,8 +129,6 @@
       background: #0f172a; color: #f8fafc; font-size: 1.8rem; font-weight: 900; cursor: pointer;
     }
     .click-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
-
-    /* شطرنج */
     .chess-board {
       display: grid;
       grid-template-columns: repeat(8, 1fr);
@@ -184,15 +181,15 @@
     <h1>مركز الألعاب</h1>
     <p class="sub" id="welcomeText">هلا بيك! اختار لعبة وابدأ</p>
 
-    <input type="text" id="nameInput" placeholder="اكتب اسمك (اختياري)" oninput="updateWelcome()">
+    <input type="text" id="nameInput" placeholder="اكتب اسمك (اختياري)">
 
     <div class="tabs">
-      <button class="tab active" onclick="switchGame('guess', this)">تخمين</button>
-      <button class="tab" onclick="switchGame('rps', this)">حجرة</button>
-      <button class="tab" onclick="switchGame('reaction', this)">سرعة</button>
-      <button class="tab" onclick="switchGame('xo', this)">XO</button>
-      <button class="tab" onclick="switchGame('cps', this)">نقرات</button>
-      <button class="tab" onclick="switchGame('chess', this)">شطرنج</button>
+      <button type="button" class="tab active" data-game="guess">تخمين</button>
+      <button type="button" class="tab" data-game="rps">حجرة</button>
+      <button type="button" class="tab" data-game="reaction">سرعة</button>
+      <button type="button" class="tab" data-game="xo">XO</button>
+      <button type="button" class="tab" data-game="cps">نقرات</button>
+      <button type="button" class="tab" data-game="chess">شطرنج</button>
     </div>
 
     <!-- 1. تخمين -->
@@ -200,8 +197,8 @@
       <div class="badge" id="guessTries">المحاولات المتبقية: 7</div>
       <input type="number" id="guessInput" min="1" max="100" placeholder="خمّن رقم من 1 إلى 100">
       <div class="row">
-        <button class="action" onclick="checkGuess()">تحقق</button>
-        <button class="action secondary" onclick="resetGuess()">إعادة</button>
+        <button type="button" class="action" id="guessCheckBtn">تحقق</button>
+        <button type="button" class="action secondary" id="guessResetBtn">إعادة</button>
       </div>
       <div class="box" id="guessFeedback">جاهز؟ اكتب أول رقم.</div>
     </div>
@@ -211,9 +208,9 @@
       <div class="badge" id="rpsScore">أنت: 0 | الكمبيوتر: 0</div>
       <div class="rps-label">اختيارك</div>
       <div class="rps-board">
-        <button class="rps-btn" id="my-rock" onclick="playRPS('rock')">🧱</button>
-        <button class="rps-btn" id="my-paper" onclick="playRPS('paper')">📑</button>
-        <button class="rps-btn" id="my-scissors" onclick="playRPS('scissors')">✂️</button>
+        <button type="button" class="rps-btn" id="my-rock" data-move="rock">🧱</button>
+        <button type="button" class="rps-btn" id="my-paper" data-move="paper">📑</button>
+        <button type="button" class="rps-btn" id="my-scissors" data-move="scissors">✂️</button>
       </div>
       <div class="rps-label">اختيار الكمبيوتر</div>
       <div class="rps-board">
@@ -227,19 +224,19 @@
     <!-- 3. سرعة -->
     <div id="game-reaction" class="hidden">
       <div class="badge" id="bestReaction">أفضل وقت: --</div>
-      <div id="reactionPad" class="reaction-pad idle" onclick="handleReaction()">دوس هنا للبدء</div>
+      <div id="reactionPad" class="reaction-pad idle">دوس هنا للبدء</div>
       <div class="box" id="reactionFeedback">انتظر اللون الأخضر وبعدين دوس بأسرع ما يمكن.</div>
     </div>
 
     <!-- 4. XO -->
     <div id="game-xo" class="hidden">
       <div class="mode-switch">
-        <button class="mode-btn active" id="mode-ai" onclick="setXOMode('ai')">ضد الذكاء الاصطناعي</button>
-        <button class="mode-btn" id="mode-friend" onclick="setXOMode('friend')">ضد صاحبك</button>
+        <button type="button" class="mode-btn active" id="mode-ai">ضد الذكاء الاصطناعي</button>
+        <button type="button" class="mode-btn" id="mode-friend">ضد صاحبك</button>
       </div>
       <div class="badge" id="xoScore">أنت (X): 0 | الذكاء (O): 0</div>
       <div class="xo-grid" id="xoGrid"></div>
-      <button class="action secondary" onclick="resetXO()">جولة جديدة</button>
+      <button type="button" class="action secondary" id="xoResetBtn">جولة جديدة</button>
       <div class="box" id="xoFeedback">دورك! حط X بأي مربع.</div>
     </div>
 
@@ -250,359 +247,112 @@
         <div class="box" style="margin-top:0">النقرات: <strong id="cpsCount">0</strong></div>
         <div class="box" style="margin-top:0">الوقت: <strong id="cpsTime">10.0</strong>s</div>
       </div>
-      <button class="action" id="cpsBtn" onclick="handleClickGame()">ابدأ ودوس بأسرع ما تگدر!</button>
+      <button type="button" class="action" id="cpsBtn">ابدأ ودوس بأسرع ما تگدر!</button>
       <div class="box" id="cpsFeedback">من أول نقرة يبدأ العداد 10 ثواني.</div>
     </div>
 
     <!-- 6. شطرنج -->
     <div id="game-chess" class="hidden">
       <div class="mode-switch">
-        <button class="mode-btn active" id="chess-ai" onclick="setChessMode('ai')">ضد الذكاء الاصطناعي</button>
-        <button class="mode-btn" id="chess-friend" onclick="setChessMode('friend')">ضد صاحبك</button>
+        <button type="button" class="mode-btn active" id="chess-ai">ضد الذكاء الاصطناعي</button>
+        <button type="button" class="mode-btn" id="chess-friend">ضد صاحبك</button>
       </div>
       <div class="captured-bar">
-        <span id="capByWhite" title="قطع أكلها الأبيض"></span>
-        <span id="capByBlack" title="قطع أكلها الأسود"></span>
+        <span id="capByWhite"></span>
+        <span id="capByBlack"></span>
       </div>
       <div class="chess-board" id="chessBoard"></div>
-      <button class="action secondary" onclick="resetChess()">جولة شطرنج جديدة</button>
+      <button type="button" class="action secondary" id="chessResetBtn">جولة شطرنج جديدة</button>
       <div class="box" id="chessStatus">دور الأبيض (أنت). اختار قطعة.</div>
     </div>
   </div>
 
   <script>
-    function getPlayerName() {
-      const val = (document.getElementById("nameInput").value || "").trim();
-      return val || "بطل";
-    }
-    function updateWelcome() {
-      document.getElementById("welcomeText").innerText = `هلا بيك يا ${getPlayerName()}! اختار لعبة`;
-    }
-    function switchGame(name, btn) {
-      ["guess", "rps", "reaction", "xo", "cps", "chess"].forEach(g => {
-        document.getElementById("game-" + g).classList.add("hidden");
+    (function () {
+      function getPlayerName() {
+        const val = (document.getElementById("nameInput").value || "").trim();
+        return val || "بطل";
+      }
+      function updateWelcome() {
+        document.getElementById("welcomeText").innerText = `هلا بيك يا ${getPlayerName()}! اختار لعبة`;
+      }
+      document.getElementById("nameInput").addEventListener("input", updateWelcome);
+
+      const gameIds = ["guess", "rps", "reaction", "xo", "cps", "chess"];
+      document.querySelectorAll(".tab").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const name = btn.dataset.game;
+          gameIds.forEach(g => {
+            document.getElementById("game-" + g).classList.toggle("hidden", g !== name);
+          });
+          document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t === btn));
+        });
       });
-      document.getElementById("game-" + name).classList.remove("hidden");
-      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
-      btn.classList.add("active");
-    }
 
-    // 1. تخمين
-    let secret = Math.floor(Math.random() * 100) + 1, tries = 7, guessDone = false;
-    function resetGuess() {
-      secret = Math.floor(Math.random() * 100) + 1; tries = 7; guessDone = false;
-      document.getElementById("guessInput").value = "";
-      document.getElementById("guessTries").innerText = `المحاولات المتبقية: ${tries}`;
-      document.getElementById("guessFeedback").innerText = "بدينا جولة جديدة! خمّن من 1 إلى 100.";
-    }
-    function checkGuess() {
-      if (guessDone) return;
-      const val = Number(document.getElementById("guessInput").value);
-      const fb = document.getElementById("guessFeedback");
-      if (!val || val < 1 || val > 100) { fb.innerText = "اكتب رقم بين 1 و 100."; return; }
-      tries--;
-      document.getElementById("guessTries").innerText = `المحاولات المتبقية: ${tries}`;
-      if (val === secret) { fb.innerText = `كفو يا ${getPlayerName()}! الرقم الصح هو ${secret}.`; guessDone = true; }
-      else if (tries === 0) { fb.innerText = `خلصت المحاولات! الرقم كان ${secret}.`; guessDone = true; }
-      else fb.innerText = val < secret ? "الرقم أكبر من تخمينك." : "الرقم أصغر من تخمينك.";
-    }
+      // 1. تخمين
+      let secret = Math.floor(Math.random() * 100) + 1;
+      let tries = 7;
+      let guessDone = false;
 
-    // 2. حجرة ورقة مقص
-    let myScore = 0, botScore = 0;
-    const rpsMoves = ["rock", "paper", "scissors"];
-    const rpsNames = { rock: "🧱 حجرة", paper: "📑 ورقة", scissors: "✂️ مقص" };
-    function playRPS(choice) {
-      const bot = rpsMoves[Math.floor(Math.random() * 3)];
-      rpsMoves.forEach(m => {
-        document.getElementById("my-" + m).classList.toggle("picked", m === choice);
-        document.getElementById("bot-" + m).classList.toggle("picked", m === bot);
-      });
-      let msg = "";
-      if (choice === bot) msg = `تعادل! اثنينكم اختاريتوا ${rpsNames[choice]}.`;
-      else if ((choice === "rock" && bot === "scissors") || (choice === "paper" && bot === "rock") || (choice === "scissors" && bot === "paper")) {
-        myScore++; msg = `كفو يا ${getPlayerName()}! فزت هاي الجولة.`;
-      } else { botScore++; msg = "الكمبيوتر فاز هاي الجولة!"; }
-      document.getElementById("rpsScore").innerText = `أنت: ${myScore} | الكمبيوتر: ${botScore}`;
-      document.getElementById("rpsResult").innerText = msg;
-    }
-
-    // 3. ردة الفعل
-    let reactionState = "idle", startTime = 0, timerId = null, bestMs = null;
-    function handleReaction() {
-      const pad = document.getElementById("reactionPad"), fb = document.getElementById("reactionFeedback");
-      if (reactionState === "idle" || reactionState === "done") {
-        reactionState = "wait"; pad.className = "reaction-pad wait"; pad.innerText = "انتظر الأخضر...";
-        fb.innerText = "لا تدوس قبل ما يتغير اللون!";
-        timerId = setTimeout(() => { reactionState = "go"; pad.className = "reaction-pad go"; pad.innerText = "دوس هسه!"; startTime = performance.now(); }, 1200 + Math.random() * 2500);
-      } else if (reactionState === "wait") {
-        clearTimeout(timerId); reactionState = "done"; pad.className = "reaction-pad idle"; pad.innerText = "مستعجل! دوس لإعادة";
-        fb.innerText = "دست قبل الأخضر، جرّب مرة ثانية.";
-      } else if (reactionState === "go") {
-        const ms = Math.round(performance.now() - startTime);
-        reactionState = "done"; pad.className = "reaction-pad idle"; pad.innerText = `${ms} ms — دوس لإعادة`;
-        if (bestMs === null || ms < bestMs) { bestMs = ms; document.getElementById("bestReaction").innerText = `أفضل وقت: ${bestMs} ms`; }
-        fb.innerText = `سرعتك ${ms} ملي ثانية يا ${getPlayerName()}!`;
+      function resetGuess() {
+        secret = Math.floor(Math.random() * 100) + 1;
+        tries = 7;
+        guessDone = false;
+        document.getElementById("guessInput").value = "";
+        document.getElementById("guessTries").innerText = "المحاولات المتبقية: 7";
+        document.getElementById("guessFeedback").innerText = "بدينا جولة جديدة! خمّن من 1 إلى 100.";
       }
-    }
 
-    // 4. XO
-    let xoMode = "ai", xoTurn = "X", xoBoard = Array(9).fill(""), xoOver = false, xoWins = 0, xoLosses = 0;
-    const winLines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-    function setXOMode(mode) {
-      xoMode = mode;
-      document.getElementById("mode-ai").classList.toggle("active", mode === "ai");
-      document.getElementById("mode-friend").classList.toggle("active", mode === "friend");
-      xoWins = 0; xoLosses = 0; resetXO();
-    }
-    function checkWinnerXO(b) {
-      for (const [a,c,d] of winLines) if (b[a] && b[a] === b[c] && b[a] === b[d]) return b[a];
-      return b.includes("") ? null : "draw";
-    }
-    function minimaxXO(b, isMax) {
-      const w = checkWinnerXO(b);
-      if (w === "O") return 10; if (w === "X") return -10; if (w === "draw") return 0;
-      let best = isMax ? -Infinity : Infinity;
-      for (let i = 0; i < 9; i++) if (!b[i]) {
-        b[i] = isMax ? "O" : "X";
-        const s = minimaxXO(b, !isMax);
-        b[i] = "";
-        best = isMax ? Math.max(best, s) : Math.min(best, s);
-      }
-      return best;
-    }
-    function renderXO() {
-      const grid = document.getElementById("xoGrid"); grid.innerHTML = "";
-      xoBoard.forEach((cell, i) => {
-        const btn = document.createElement("button");
-        btn.className = "xo-cell"; btn.innerText = cell;
-        btn.style.color = cell === "X" ? "#38bdf8" : cell === "O" ? "#f472b6" : "#f8fafc";
-        btn.disabled = Boolean(cell) || xoOver;
-        btn.onclick = () => playXO(i);
-        grid.appendChild(btn);
-      });
-    }
-    function updateXOScoreLabel() {
-      document.getElementById("xoScore").innerText = xoMode === "ai"
-        ? `أنت (X): ${xoWins} | الذكاء (O): ${xoLosses}`
-        : `لاعب X: ${xoWins} | لاعب O: ${xoLosses}`;
-    }
-    function playXO(index) {
-      if (xoBoard[index] || xoOver) return;
-      const fb = document.getElementById("xoFeedback");
-      if (xoMode === "ai") {
-        xoBoard[index] = "X";
-        let res = checkWinnerXO(xoBoard);
-        if (!res) {
-          let best = -Infinity, move = -1;
-          for (let i = 0; i < 9; i++) if (!xoBoard[i]) {
-            xoBoard[i] = "O"; const s = minimaxXO(xoBoard, false); xoBoard[i] = "";
-            if (s > best) { best = s; move = i; }
-          }
-          if (move !== -1) xoBoard[move] = "O";
-          res = checkWinnerXO(xoBoard);
+      function checkGuess() {
+        const fb = document.getElementById("guessFeedback");
+        if (guessDone) {
+          fb.innerText = "خلصت الجولة! دوس إعادة لبدء جولة جديدة.";
+          return;
         }
-        renderXO();
-        if (res === "X") { xoWins++; xoOver = true; fb.innerText = `كفو يا ${getPlayerName()}! فزت.`; }
-        else if (res === "O") { xoLosses++; xoOver = true; fb.innerText = "الذكاء الاصطناعي فاز!"; }
-        else if (res === "draw") { xoOver = true; fb.innerText = "تعادل!"; }
-        else fb.innerText = "دورك! حط X بأي مربع.";
-      } else {
-        xoBoard[index] = xoTurn;
-        const res = checkWinnerXO(xoBoard);
-        renderXO();
-        if (res === "X") { xoWins++; xoOver = true; fb.innerText = "لاعب X فاز!"; }
-        else if (res === "O") { xoLosses++; xoOver = true; fb.innerText = "لاعب O فاز!"; }
-        else if (res === "draw") { xoOver = true; fb.innerText = "تعادل!"; }
-        else { xoTurn = xoTurn === "X" ? "O" : "X"; fb.innerText = `دور ${xoTurn}!`; }
-      }
-      updateXOScoreLabel();
-    }
-    function resetXO() {
-      xoBoard = Array(9).fill(""); xoOver = false; xoTurn = "X";
-      document.getElementById("xoFeedback").innerText = "جولة جديدة! دور X.";
-      updateXOScoreLabel(); renderXO();
-    }
-    updateXOScoreLabel(); renderXO();
-
-    // 5. نقرات
-    let cpsRunning = false, cpsCount = 0, cpsInterval = null, bestCps = 0;
-    function handleClickGame() {
-      const btn = document.getElementById("cpsBtn"), fb = document.getElementById("cpsFeedback");
-      if (!cpsRunning) {
-        cpsRunning = true; cpsCount = 1; let left = 10.0;
-        document.getElementById("cpsCount").innerText = cpsCount;
-        document.getElementById("cpsTime").innerText = left.toFixed(1);
-        btn.innerText = "دوس! دوس! دوس!"; fb.innerText = "الوقت شغال...";
-        const start = performance.now();
-        cpsInterval = setInterval(() => {
-          left = Math.max(0, 10 - (performance.now() - start) / 1000);
-          document.getElementById("cpsTime").innerText = left.toFixed(1);
-          if (left <= 0) {
-            clearInterval(cpsInterval); cpsRunning = false; btn.innerText = "إعادة المحاولة";
-            if (cpsCount > bestCps) { bestCps = cpsCount; document.getElementById("bestCps").innerText = `أعلى نتيجة: ${bestCps} نقرة`; }
-            fb.innerText = `خلص الوقت! سويت ${cpsCount} نقرة (${(cpsCount/10).toFixed(1)}/ث) يا ${getPlayerName()}.`;
-          }
-        }, 100);
-      } else { cpsCount++; document.getElementById("cpsCount").innerText = cpsCount; }
-    }
-
-    // 6. شطرنج
-    const GLYPHS = {
-      wK: "♔", wQ: "♕", wR: "♖", wB: "♗", wN: "♘", wP: "♙",
-      bK: "♚", bQ: "♛", bR: "♜", bB: "♝", bN: "♞", bP: "♟"
-    };
-    const VALUES = { K: 20000, Q: 900, R: 500, B: 330, N: 320, P: 100 };
-
-    let chessMode = "ai";
-    let chessBoard = [];
-    let chessTurn = "w";
-    let selectedSquare = null;
-    let legalMovesForSel = [];
-    let lastMove = null;
-    let castling = { wK: true, wR0: true, wR7: true, bK: true, bR0: true, bR7: true };
-    let capturedW = [], capturedB = [];
-    let chessOver = false;
-
-    function initialBoard() {
-      return [
-        ["bR","bN","bB","bQ","bK","bB","bN","bR"],
-        ["bP","bP","bP","bP","bP","bP","bP","bP"],
-        [null,null,null,null,null,null,null,null],
-        [null,null,null,null,null,null,null,null],
-        [null,null,null,null,null,null,null,null],
-        [null,null,null,null,null,null,null,null],
-        ["wP","wP","wP","wP","wP","wP","wP","wP"],
-        ["wR","wN","wB","wQ","wK","wB","wN","wR"]
-      ];
-    }
-
-    function setChessMode(mode) {
-      chessMode = mode;
-      document.getElementById("chess-ai").classList.toggle("active", mode === "ai");
-      document.getElementById("chess-friend").classList.toggle("active", mode === "friend");
-      resetChess();
-    }
-
-    function resetChess() {
-      chessBoard = initialBoard();
-      chessTurn = "w";
-      selectedSquare = null;
-      legalMovesForSel = [];
-      lastMove = null;
-      castling = { wK: true, wR0: true, wR7: true, bK: true, bR0: true, bR7: true };
-      capturedW = []; capturedB = [];
-      chessOver = false;
-      setChessStatus(chessMode === "ai" ? "دورك (الأبيض). اختار قطعة." : "دور الأبيض. اختار قطعة.");
-      renderChess();
-    }
-
-    function setChessStatus(msg) {
-      document.getElementById("chessStatus").innerText = msg;
-    }
-
-    const inBounds = (r, c) => r >= 0 && r < 8 && c >= 0 && c < 8;
-
-    function findKing(board, color) {
-      for (let r = 0; r < 8; r++)
-        for (let c = 0; c < 8; c++)
-          if (board[r][c] === color + "K") return [r, c];
-      return null;
-    }
-
-    function isSquareAttacked(board, tr, tc, byColor) {
-      const pDir = byColor === "w" ? -1 : 1;
-      for (const dc of [-1, 1]) {
-        const pr = tr - pDir, pc = tc - dc;
-        if (inBounds(pr, pc) && board[pr][pc] === byColor + "P") return true;
-      }
-      for (const [dr, dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) {
-        const nr = tr + dr, nc = tc + dc;
-        if (inBounds(nr, nc) && board[nr][nc] === byColor + "N") return true;
-      }
-      for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
-        if (!dr && !dc) continue;
-        const nr = tr + dr, nc = tc + dc;
-        if (inBounds(nr, nc) && board[nr][nc] === byColor + "K") return true;
-      }
-      for (const [dr, dc] of [[-1,0],[1,0],[0,-1],[0,1]]) {
-        let nr = tr + dr, nc = tc + dc;
-        while (inBounds(nr, nc)) {
-          const p = board[nr][nc];
-          if (p) { if (p[0] === byColor && (p[1] === "R" || p[1] === "Q")) return true; break; }
-          nr += dr; nc += dc;
+        const val = Number(document.getElementById("guessInput").value);
+        if (!Number.isInteger(val) || val < 1 || val > 100) {
+          fb.innerText = "اكتب رقم صحيح بين 1 و 100.";
+          return;
         }
-      }
-      for (const [dr, dc] of [[-1,-1],[-1,1],[1,-1],[1,1]]) {
-        let nr = tr + dr, nc = tc + dc;
-        while (inBounds(nr, nc)) {
-          const p = board[nr][nc];
-          if (p) { if (p[0] === byColor && (p[1] === "B" || p[1] === "Q")) return true; break; }
-          nr += dr; nc += dc;
-        }
-      }
-      return false;
-    }
-
-    function generatePseudoMoves(board, color, castState) {
-      const moves = [];
-      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
-        const piece = board[r][c];
-        if (!piece || piece[0] !== color) continue;
-        const type = piece[1];
-        const enemy = color === "w" ? "b" : "w";
-
-        if (type === "P") {
-          const dir = color === "w" ? -1 : 1;
-          const startRow = color === "w" ? 6 : 1;
-          if (inBounds(r + dir, c) && !board[r + dir][c]) {
-            moves.push({ fr: r, fc: c, tr: r + dir, tc: c });
-            if (r === startRow && !board[r + 2 * dir][c]) {
-              moves.push({ fr: r, fc: c, tr: r + 2 * dir, tc: c });
-            }
-          }
-          for (const dc of [-1, 1]) {
-            const nr = r + dir, nc = c + dc;
-            if (inBounds(nr, nc) && board[nr][nc] && board[nr][nc][0] === enemy) {
-              moves.push({ fr: r, fc: c, tr: nr, tc: nc });
-            }
-          }
-        } else if (type === "N") {
-          for (const [dr, dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) {
-            const nr = r + dr, nc = c + dc;
-            if (inBounds(nr, nc) && (!board[nr][nc] || board[nr][nc][0] === enemy)) {
-              moves.push({ fr: r, fc: c, tr: nr, tc: nc });
-            }
-          }
-        } else if (type === "K") {
-          for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
-            if (!dr && !dc) continue;
-            const nr = r + dr, nc = c + dc;
-            if (inBounds(nr, nc) && (!board[nr][nc] || board[nr][nc][0] === enemy)) {
-              moves.push({ fr: r, fc: c, tr: nr, tc: nc });
-            }
-          }
-          const home = color === "w" ? 7 : 0;
-          if (r === home && c === 4 && castState[color + "K"] && !isSquareAttacked(board, home, 4, enemy)) {
-            if (castState[color + "R7"] && !board[home][5] && !board[home][6] && board[home][7] === color + "R" &&
-                !isSquareAttacked(board, home, 5, enemy) && !isSquareAttacked(board, home, 6, enemy)) {
-              moves.push({ fr: home, fc: 4, tr: home, tc: 6, castle: "K" });
-            }
-            if (castState[color + "R0"] && !board[home][3] && !board[home][2] && !board[home][1] && board[home][0] === color + "R" &&
-                !isSquareAttacked(board, home, 3, enemy) && !isSquareAttacked(board, home, 2, enemy)) {
-              moves.push({ fr: home, fc: 4, tr: home, tc: 2, castle: "Q" });
-            }
-          }
+        tries--;
+        document.getElementById("guessTries").innerText = `المحاولات المتبقية: ${tries}`;
+        if (val === secret) {
+          fb.innerText = `كفو يا ${getPlayerName()}! الرقم الصح هو ${secret}.`;
+          guessDone = true;
+        } else if (tries === 0) {
+          fb.innerText = `خلصت المحاولات! الرقم كان ${secret}.`;
+          guessDone = true;
         } else {
-          const dirs = type === "R" ? [[-1,0],[1,0],[0,-1],[0,1]]
-                     : type === "B" ? [[-1,-1],[-1,1],[1,-1],[1,1]]
-                     : [[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[-1,1],[1,-1],[1,1]];
-          for (const [dr, dc] of dirs) {
-            let nr = r + dr, nc = c + dc;
-            while (inBounds(nr, nc)) {
-              if (!board[nr][nc]) moves.push({ fr: r, fc: c, tr: nr, tc: nc });
-              else {
-                if (board[nr][nc][0] === enemy) moves.push({ fr: r, fc: c, tr: nr, tc: nc });
-                break;
-              }
-              nr += dr; nc += dc;
-            }
+          fb.innerText = val < secret ? "الرقم أكبر من تخمينك." : "الرقم أصغر من تخمينك.";
+        }
+      }
+
+      document.getElementById("guessCheckBtn").addEventListener("click", checkGuess);
+      document.getElementById("guessResetBtn").addEventListener("click", resetGuess);
+      document.getElementById("guessInput").addEventListener("keydown", e => {
+        if (e.key === "Enter") checkGuess();
+      });
+
+      // 2. حجرة ورقة مقص
+      let myScore = 0, botScore = 0;
+      const rpsMoves = ["rock", "paper", "scissors"];
+      const rpsNames = { rock: "🧱 حجرة", paper: "📑 ورقة", scissors: "✂️ مقص" };
+      document.querySelectorAll(".rps-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const choice = btn.dataset.move;
+          const bot = rpsMoves[Math.floor(Math.random() * 3)];
+          rpsMoves.forEach(m => {
+            document.getElementById("my-" + m).classList.toggle("picked", m === choice);
+            document.getElementById("bot-" + m).classList.toggle("picked", m === bot);
+          });
+          let msg = "";
+          if (choice === bot) {
+            msg = `تعادل! اثنينكم اختاريتوا ${rpsNames[choice]}.`;
+          } else if (
+            (choice === "rock" && bot === "scissors") ||
+            (choice === "paper" && bot === "rock") ||
+            (choice === "scissors" && bot === "paper")
+          ) {
+            myScore++;
+            msg = `كفو يا ${getPlayerName()}! فزت هاي الجولة.`;
+          } else {
