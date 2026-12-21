@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="ألعاب مرتضى">
   <link rel="apple-touch-icon" sizes="180x180" href="icon.png">
   <link rel="icon" type="image/png" href="icon.png">
-  <title>v.2 مركز الألعاب</title>
+  <title>مركز الألعاب v3</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
@@ -231,8 +231,8 @@
     <!-- 4. XO -->
     <div id="game-xo" class="hidden">
       <div class="mode-switch">
-        <button type="button" class="mode-btn active" id="mode-ai">ضد الذكاء الاصطناعي</button>
-        <button type="button" class="mode-btn" id="mode-friend">ضد صاحبك</button>
+        <button type="button" class="mode-btn active" id="xo-mode-ai">ضد الذكاء الاصطناعي</button>
+        <button type="button" class="mode-btn" id="xo-mode-friend">ضد صاحبك</button>
       </div>
       <div class="badge" id="xoScore">أنت (X): 0 | الذكاء (O): 0</div>
       <div class="xo-grid" id="xoGrid"></div>
@@ -244,115 +244,4 @@
     <div id="game-cps" class="hidden">
       <div class="badge" id="bestCps">أعلى نتيجة: 0 نقرة</div>
       <div class="click-stats">
-        <div class="box" style="margin-top:0">النقرات: <strong id="cpsCount">0</strong></div>
-        <div class="box" style="margin-top:0">الوقت: <strong id="cpsTime">10.0</strong>s</div>
-      </div>
-      <button type="button" class="action" id="cpsBtn">ابدأ ودوس بأسرع ما تگدر!</button>
-      <div class="box" id="cpsFeedback">من أول نقرة يبدأ العداد 10 ثواني.</div>
-    </div>
-
-    <!-- 6. شطرنج -->
-    <div id="game-chess" class="hidden">
-      <div class="mode-switch">
-        <button type="button" class="mode-btn active" id="chess-ai">ضد الذكاء الاصطناعي</button>
-        <button type="button" class="mode-btn" id="chess-friend">ضد صاحبك</button>
-      </div>
-      <div class="captured-bar">
-        <span id="capByWhite"></span>
-        <span id="capByBlack"></span>
-      </div>
-      <div class="chess-board" id="chessBoard"></div>
-      <button type="button" class="action secondary" id="chessResetBtn">جولة شطرنج جديدة</button>
-      <div class="box" id="chessStatus">دور الأبيض (أنت). اختار قطعة.</div>
-    </div>
-  </div>
-
-  <script>
-    (function () {
-      function getPlayerName() {
-        const val = (document.getElementById("nameInput").value || "").trim();
-        return val || "بطل";
-      }
-      function updateWelcome() {
-        document.getElementById("welcomeText").innerText = `هلا بيك يا ${getPlayerName()}! اختار لعبة`;
-      }
-      document.getElementById("nameInput").addEventListener("input", updateWelcome);
-
-      const gameIds = ["guess", "rps", "reaction", "xo", "cps", "chess"];
-      document.querySelectorAll(".tab").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const name = btn.dataset.game;
-          gameIds.forEach(g => {
-            document.getElementById("game-" + g).classList.toggle("hidden", g !== name);
-          });
-          document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t === btn));
-        });
-      });
-
-      // 1. تخمين
-      let secret = Math.floor(Math.random() * 100) + 1;
-      let tries = 7;
-      let guessDone = false;
-
-      function resetGuess() {
-        secret = Math.floor(Math.random() * 100) + 1;
-        tries = 7;
-        guessDone = false;
-        document.getElementById("guessInput").value = "";
-        document.getElementById("guessTries").innerText = "المحاولات المتبقية: 7";
-        document.getElementById("guessFeedback").innerText = "بدينا جولة جديدة! خمّن من 1 إلى 100.";
-      }
-
-      function checkGuess() {
-        const fb = document.getElementById("guessFeedback");
-        if (guessDone) {
-          fb.innerText = "خلصت الجولة! دوس إعادة لبدء جولة جديدة.";
-          return;
-        }
-        const val = Number(document.getElementById("guessInput").value);
-        if (!Number.isInteger(val) || val < 1 || val > 100) {
-          fb.innerText = "اكتب رقم صحيح بين 1 و 100.";
-          return;
-        }
-        tries--;
-        document.getElementById("guessTries").innerText = `المحاولات المتبقية: ${tries}`;
-        if (val === secret) {
-          fb.innerText = `كفو يا ${getPlayerName()}! الرقم الصح هو ${secret}.`;
-          guessDone = true;
-        } else if (tries === 0) {
-          fb.innerText = `خلصت المحاولات! الرقم كان ${secret}.`;
-          guessDone = true;
-        } else {
-          fb.innerText = val < secret ? "الرقم أكبر من تخمينك." : "الرقم أصغر من تخمينك.";
-        }
-      }
-
-      document.getElementById("guessCheckBtn").addEventListener("click", checkGuess);
-      document.getElementById("guessResetBtn").addEventListener("click", resetGuess);
-      document.getElementById("guessInput").addEventListener("keydown", e => {
-        if (e.key === "Enter") checkGuess();
-      });
-
-      // 2. حجرة ورقة مقص
-      let myScore = 0, botScore = 0;
-      const rpsMoves = ["rock", "paper", "scissors"];
-      const rpsNames = { rock: "🧱 حجرة", paper: "📑 ورقة", scissors: "✂️ مقص" };
-      document.querySelectorAll(".rps-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const choice = btn.dataset.move;
-          const bot = rpsMoves[Math.floor(Math.random() * 3)];
-          rpsMoves.forEach(m => {
-            document.getElementById("my-" + m).classList.toggle("picked", m === choice);
-            document.getElementById("bot-" + m).classList.toggle("picked", m === bot);
-          });
-          let msg = "";
-          if (choice === bot) {
-            msg = `تعادل! اثنينكم اختاريتوا ${rpsNames[choice]}.`;
-          } else if (
-            (choice === "rock" && bot === "scissors") ||
-            (choice === "paper" && bot === "rock") ||
-            (choice === "scissors" && bot === "paper")
-          ) {
-            myScore++;
-            msg = `كفو يا ${getPlayerName()}! فزت هاي الجولة.`;
-          } else {
+        <div class="box" style="margin-top:0">
