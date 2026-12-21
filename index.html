@@ -89,12 +89,6 @@
       line-height: 1.65;
       text-align: center;
     }
-    .vs-line {
-      font-size: 1.05rem;
-      font-weight: 800;
-      color: #38bdf8;
-      margin-bottom: 6px;
-    }
     .badge {
       display: inline-block;
       padding: 4px 10px;
@@ -102,6 +96,48 @@
       background: #1d4ed8;
       font-size: 0.82rem;
       margin-bottom: 8px;
+    }
+    .rps-label {
+      font-size: 0.85rem;
+      color: #94a3b8;
+      margin: 8px 0 4px;
+      text-align: center;
+      font-weight: 700;
+    }
+    .rps-board {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .rps-btn, .bot-slot {
+      padding: 14px 6px;
+      border-radius: 14px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 1.6rem;
+      text-align: center;
+      transition: 0.15s ease;
+    }
+    .rps-btn {
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .rps-btn:hover { border-color: #38bdf8; }
+    .rps-btn.picked {
+      background: #0369a1;
+      border-color: #38bdf8;
+      transform: scale(1.03);
+    }
+    .bot-slot {
+      opacity: 0.45;
+      user-select: none;
+    }
+    .bot-slot.picked {
+      opacity: 1;
+      background: #312e81;
+      border-color: #818cf8;
+      transform: scale(1.04);
     }
     .reaction-pad {
       height: 150px;
@@ -118,6 +154,27 @@
     .wait { background: #991b1b; }
     .go { background: #15803d; }
     .idle { background: #334155; }
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .mode-btn {
+      padding: 9px;
+      border-radius: 12px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #cbd5e1;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mode-btn.active {
+      background: #0f766e;
+      border-color: #2dd4bf;
+      color: #fff;
+    }
     .xo-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -172,16 +229,23 @@
 
     <!-- لعبة 2: حجرة ورقة مقص -->
     <div id="game-rps" class="hidden">
-      <div class="badge" id="rpsScore">أنت: 0 | الجهاز: 0</div>
-      <div class="row">
-        <button class="action" onclick="playRPS('حجرة')">🪨 حجرة</button>
-        <button class="action" onclick="playRPS('ورقة')">📄 ورقة</button>
-        <button class="action" onclick="playRPS('مقص')">✂️ مقص</button>
+      <div class="badge" id="rpsScore">أنت: 0 | الكمبيوتر: 0</div>
+
+      <div class="rps-label">اختيارك</div>
+      <div class="rps-board">
+        <button class="rps-btn" id="my-rock" onclick="playRPS('rock')">🧱</button>
+        <button class="rps-btn" id="my-paper" onclick="playRPS('paper')">📑</button>
+        <button class="rps-btn" id="my-scissors" onclick="playRPS('scissors')">✂️</button>
       </div>
-      <div class="box" id="rpsFeedback">
-        <div class="vs-line" id="rpsMoves">أنت: --  VS  الجهاز: --</div>
-        <div id="rpsResult">اختار حركتك ضد الجهاز.</div>
+
+      <div class="rps-label">اختيار الكمبيوتر</div>
+      <div class="rps-board">
+        <div class="bot-slot" id="bot-rock">🧱</div>
+        <div class="bot-slot" id="bot-paper">📑</div>
+        <div class="bot-slot" id="bot-scissors">✂️</div>
       </div>
+
+      <div class="box" id="rpsResult">اختار واحد من الثلاثة حتى يرد الكمبيوتر.</div>
     </div>
 
     <!-- لعبة 3: سرعة ردة الفعل -->
@@ -193,10 +257,14 @@
 
     <!-- لعبة 4: XO -->
     <div id="game-xo" class="hidden">
-      <div class="badge" id="xoScore">أنت (X): 0 | الجهاز (O): 0</div>
+      <div class="mode-switch">
+        <button class="mode-btn active" id="mode-ai" onclick="setXOMode('ai')">ضد الذكاء الاصطناعي</button>
+        <button class="mode-btn" id="mode-friend" onclick="setXOMode('friend')">ضد صاحبك</button>
+      </div>
+      <div class="badge" id="xoScore">X: 0 | O: 0</div>
       <div class="xo-grid" id="xoGrid"></div>
       <button class="action secondary" onclick="resetXO()">جولة جديدة</button>
-      <div class="box" id="xoFeedback">دورك! حط X بأي مربع.</div>
+      <div class="box" id="xoFeedback">دور X! حط X بأي مربع.</div>
     </div>
 
     <!-- لعبة 5: عدّاد النقرات (10 ثواني) -->
@@ -270,31 +338,34 @@
 
     // 2. حجرة ورقة مقص
     let myScore = 0, botScore = 0;
-    const rpsIcons = { "حجرة": "🪨", "ورقة": "📄", "مقص": "✂️" };
+    const rpsMoves = ["rock", "paper", "scissors"];
+    const rpsNames = { rock: "🧱 حجرة", paper: "📑 ورقة", scissors: "✂️ مقص" };
 
     function playRPS(choice) {
-      const options = ["حجرة", "ورقة", "مقص"];
-      const bot = options[Math.floor(Math.random() * 3)];
-      let resultText = "";
+      const bot = rpsMoves[Math.floor(Math.random() * 3)];
 
+      rpsMoves.forEach(m => {
+        document.getElementById("my-" + m).classList.toggle("picked", m === choice);
+        document.getElementById("bot-" + m).classList.toggle("picked", m === bot);
+      });
+
+      let msg = "";
       if (choice === bot) {
-        resultText = `تعادل! اثنينكم اختاريتوا ${rpsIcons[choice]} ${choice}.`;
+        msg = `تعادل! اثنينكم اختاريتوا ${rpsNames[choice]}.`;
       } else if (
-        (choice === "حجرة" && bot === "مقص") ||
-        (choice === "ورقة" && bot === "حجرة") ||
-        (choice === "مقص" && bot === "ورقة")
+        (choice === "rock" && bot === "scissors") ||
+        (choice === "paper" && bot === "rock") ||
+        (choice === "scissors" && bot === "paper")
       ) {
         myScore++;
-        resultText = `كفو يا ${getPlayerName()}! فزت هاي الجولة.`;
+        msg = `كفو يا ${getPlayerName()}! فزت هاي الجولة.`;
       } else {
         botScore++;
-        resultText = `الجهاز فاز هاي الجولة!`;
+        msg = `الكمبيوتر فاز هاي الجولة!`;
       }
 
-      document.getElementById("rpsMoves").innerText =
-        `أنت: ${rpsIcons[choice]} ${choice}  VS  الجهاز: ${rpsIcons[bot]} ${bot}`;
-      document.getElementById("rpsResult").innerText = resultText;
-      document.getElementById("rpsScore").innerText = `أنت: ${myScore} | الجهاز: ${botScore}`;
+      document.getElementById("rpsScore").innerText = `أنت: ${myScore} | الكمبيوتر: ${botScore}`;
+      document.getElementById("rpsResult").innerText = msg;
     }
 
     // 3. ردة الفعل
@@ -338,7 +409,9 @@
       }
     }
 
-    // 4. XO
+    // 4. XO (ضد الذكاء الاصطناعي أو ضد صاحبك)
+    let xoMode = "ai";
+    let xoTurn = "X";
     let xoBoard = Array(9).fill("");
     let xoOver = false;
     let xoWins = 0, xoLosses = 0;
@@ -348,11 +421,66 @@
       [0,4,8],[2,4,6]
     ];
 
+    function setXOMode(mode) {
+      xoMode = mode;
+      document.getElementById("mode-ai").classList.toggle("active", mode === "ai");
+      document.getElementById("mode-friend").classList.toggle("active", mode === "friend");
+      xoWins = 0;
+      xoLosses = 0;
+      resetXO();
+    }
+
     function checkWinner(board) {
       for (const [a,b,c] of winLines) {
         if (board[a] && board[a] === board[b] && board[a] === board[c]) return board[a];
       }
       return board.includes("") ? null : "draw";
+    }
+
+    function minimax(board, isMaximizing) {
+      const winner = checkWinner(board);
+      if (winner === "O") return 10;
+      if (winner === "X") return -10;
+      if (winner === "draw") return 0;
+
+      if (isMaximizing) {
+        let best = -Infinity;
+        for (let i = 0; i < 9; i++) {
+          if (!board[i]) {
+            board[i] = "O";
+            best = Math.max(best, minimax(board, false));
+            board[i] = "";
+          }
+        }
+        return best;
+      } else {
+        let best = Infinity;
+        for (let i = 0; i < 9; i++) {
+          if (!board[i]) {
+            board[i] = "X";
+            best = Math.min(best, minimax(board, true));
+            board[i] = "";
+          }
+        }
+        return best;
+      }
+    }
+
+    function getBestAIMove(board) {
+      let bestScore = -Infinity;
+      let move = -1;
+      for (let i = 0; i < 9; i++) {
+        if (!board[i]) {
+          board[i] = "O";
+          const score = minimax(board, false);
+          board[i] = "";
+          if (score > bestScore) {
+            bestScore = score;
+            move = i;
+          }
+        }
+      }
+      return move;
     }
 
     function renderXO() {
@@ -362,47 +490,81 @@
         const btn = document.createElement("button");
         btn.className = "xo-cell";
         btn.innerText = cell;
+        btn.style.color = cell === "X" ? "#38bdf8" : cell === "O" ? "#f472b6" : "#f8fafc";
         btn.disabled = Boolean(cell) || xoOver;
         btn.onclick = () => playXO(i);
         grid.appendChild(btn);
       });
     }
 
+    function updateXOScoreLabel() {
+      if (xoMode === "ai") {
+        document.getElementById("xoScore").innerText = `أنت (X): ${xoWins} | الذكاء (O): ${xoLosses}`;
+      } else {
+        document.getElementById("xoScore").innerText = `لاعب X: ${xoWins} | لاعب O: ${xoLosses}`;
+      }
+    }
+
     function playXO(index) {
       if (xoBoard[index] || xoOver) return;
-      xoBoard[index] = "X";
-      let res = checkWinner(xoBoard);
-      if (!res) {
-        const empty = xoBoard.map((v, i) => v === "" ? i : -1).filter(i => i !== -1);
-        const botMove = empty[Math.floor(Math.random() * empty.length)];
-        xoBoard[botMove] = "O";
-        res = checkWinner(xoBoard);
-      }
-      renderXO();
       const fb = document.getElementById("xoFeedback");
-      if (res === "X") {
-        xoWins++;
-        xoOver = true;
-        fb.innerText = `فزت يا ${getPlayerName()}!`;
-      } else if (res === "O") {
-        xoLosses++;
-        xoOver = true;
-        fb.innerText = "الجهاز فاز هاي الجولة.";
-      } else if (res === "draw") {
-        xoOver = true;
-        fb.innerText = "تعادل!";
+
+      if (xoMode === "ai") {
+        xoBoard[index] = "X";
+        let res = checkWinner(xoBoard);
+        if (!res) {
+          const aiMove = getBestAIMove(xoBoard);
+          if (aiMove !== -1) xoBoard[aiMove] = "O";
+          res = checkWinner(xoBoard);
+        }
+        renderXO();
+        if (res === "X") {
+          xoWins++;
+          xoOver = true;
+          fb.innerText = `كفو يا ${getPlayerName()}! فزت على الذكاء الاصطناعي.`;
+        } else if (res === "O") {
+          xoLosses++;
+          xoOver = true;
+          fb.innerText = "الذكاء الاصطناعي فاز هاي الجولة!";
+        } else if (res === "draw") {
+          xoOver = true;
+          fb.innerText = "تعادل قوي!";
+        } else {
+          fb.innerText = "دورك! حط X بأي مربع.";
+        }
       } else {
-        fb.innerText = "دورك! حط X بأي مربع.";
+        xoBoard[index] = xoTurn;
+        const res = checkWinner(xoBoard);
+        renderXO();
+        if (res === "X") {
+          xoWins++;
+          xoOver = true;
+          fb.innerText = "لاعب X فاز هاي الجولة!";
+        } else if (res === "O") {
+          xoLosses++;
+          xoOver = true;
+          fb.innerText = "لاعب O فاز هاي الجولة!";
+        } else if (res === "draw") {
+          xoOver = true;
+          fb.innerText = "تعادل بينكم!";
+        } else {
+          xoTurn = xoTurn === "X" ? "O" : "X";
+          fb.innerText = `دور ${xoTurn}!`;
+        }
       }
-      document.getElementById("xoScore").innerText = `أنت (X): ${xoWins} | الجهاز (O): ${xoLosses}`;
+      updateXOScoreLabel();
     }
 
     function resetXO() {
       xoBoard = Array(9).fill("");
       xoOver = false;
-      document.getElementById("xoFeedback").innerText = "جولة جديدة! حط X بأي مربع.";
+      xoTurn = "X";
+      document.getElementById("xoFeedback").innerText =
+        xoMode === "ai" ? "جولة جديدة! دورك (X)." : "جولة جديدة! دور X.";
+      updateXOScoreLabel();
       renderXO();
     }
+    updateXOScoreLabel();
     renderXO();
 
     // 5. عدّاد النقرات
